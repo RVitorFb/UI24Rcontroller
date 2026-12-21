@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Ui24R Studio">
+  <meta name="theme-color" content="#14161a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.png">
+  <title>Ui24R Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 10%, #2d3b4e 0%, #14171d 70%);
+      color: #e9eef5;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      padding: 20px;
+    }
+    .box {
+      width: min(560px, 100%);
+      background: rgba(24, 28, 36, 0.94);
+      border: 1px solid #394252;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .logo { max-width: 240px; margin-bottom: 12px; }
+    h1 { font-size: 20px; margin-bottom: 6px; color: #29b6f6; }
+    p { font-size: 13px; color: #9ba8bd; margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    a.card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #272d38 0%, #1d212a 100%);
+      border: 1px solid #404b5e;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    a.card:hover { transform: translateY(-2px); border-color: #29b6f6; }
+    a.card.primary { border-color: #29b6f6; background: linear-gradient(180deg, #1b4f6e 0%, #162b3b 100%); }
+    a.card img { height: 54px; object-fit: contain; }
+    .profiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #1a1f28;
+      border: 1px solid #3c4658;
+      color: #dbe6f5;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill:hover { border-color: #29b6f6; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img class="logo" src="sel/SEL_LOGO_B_Ui.png" alt="Soundcraft Ui24R">
+    <h1>Ui24R Studio</h1>
+    <p>Escolha o modo de controle ou entre diretamente com um perfil:</p>
+    <div class="grid">
+      <a class="card primary" href="mixer.html">
+        <img src="sel/SEL_TABLET.png" alt="Mixer Completo">
+        <span>Mixer Completo (Studio)</span>
+      </a>
+      <a class="card" href="phone.html">
+        <img src="sel/SEL_PHONE.png" alt="Celular">
+        <span>Modo Phone</span>
+      </a>
+    </div>
+    <div id="profiles-wrap" class="profiles"></div>
+  </div>
+  <script>
+    fetch('/api/profiles').then(r => r.json()).then(list => {
+      const w = document.getElementById('profiles-wrap');
+      list.forEach(p => {
+        const a = document.createElement('a');
+        a.className = 'pill';
+        a.href = 'mixer.html?profile=' + encodeURIComponent(p.id);
+        a.textContent = p.name + (p.hasPin ? ' 🔒' : '');
+        a.style.borderColor = p.color;
+        w.appendChild(a);
+      });
+    }).catch(() => {});
+  </script>
+</body>
+</html>

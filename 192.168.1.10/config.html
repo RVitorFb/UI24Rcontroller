@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+
+  <link rel="icon" href="favicon.png" type="image/gif" sizes="16x16">
+
+  <meta name="description" content="Failed password"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no"/>
+
+  <link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
+  <link rel="stylesheet" type="text/css" href="css/keyboard-dark.css">
+
+  <script src="js/initparams.js"></script>  
+  <script src="js/lib/jquery-1.10.2.js"></script>
+  <script src="js/lib/bootstrap.min.js"></script>
+  <script src="js/lib/md5.js"></script>
+  <script type="text/javascript" src="js/lib/jquery.keyboard.js"></script>
+
+  
+  <style type="text/css">
+    body {
+      padding-top: 40px;
+      padding-bottom: 40px;
+      background-color: #eee;
+      -webkit-user-select: none;
+      -moz-user-select: -moz-none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    .form-signin {
+      max-width: 330px;
+      padding: 15px;
+      margin: 0 auto;
+    }
+    .form-signin .form-signin-heading,
+    .form-signin {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .form-signin {
+      font-weight: normal;
+    }
+    .form-signin .form-control {
+      position: relative;
+      height: auto;
+      -webkit-box-sizing: border-box;
+      -moz-box-sizing: border-box;
+      box-sizing: border-box;
+      padding: 10px;
+      font-size: 16px;
+    }
+    .form-signin .form-control:focus {
+      z-index: 2;
+    }
+    .form-signin input[type="password"] {
+      margin-bottom: 10px;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+  </style>
+
+  <title>Failed login</title>
+</head>
+
+<body>
+
+  <div class="container">
+
+      <form name="pass-error" id="pass-error" class="form-signin">
+      <h2 class="form-signin-heading">Soundcraft Ui Administrator Login</h2>
+      <p><b>Incorrect password</b><br>Please try again</p>
+      <label for="inputPassword" class="sr-only">Password</label>
+      <input type="password" id="inputPassword" class="form-control" placeholder="Password" required>
+      <a href="javascript:retryPass()" class="btn btn-lg btn-primary">Retry password</a>
+      <a href="javascript:goBack()" class="btn btn-lg btn-warning">Go back</a>
+      <span id="invalPass" style="display:none;color:#A00000;">Incorrect password.<br/></span>
+      </form>
+
+  </div> <!-- /container -->
+
+  <script>
+
+   isLocal = (document.location.host == "127.0.0.1" || document.location.hash == "#local");
+
+   function goBack()
+   {
+       history.go(-1);
+   }
+
+   function retryPass()
+   {
+       staticInitDataArray();
+
+       var configpass = $('#inputPassword').val();
+
+       var adminPassword = netConfig.adminPassword;
+
+       var salt = adminPassword.slice(0,32);
+       var saltedMd5 = md5(salt+configpass+salt);
+       var res = salt+saltedMd5;
+       
+       if (res == adminPassword)
+           document.location = document.location.href.replace(/:\/\//,"://admin:"+configpass+"@");
+       else
+       {                                       
+           document.getElementById("invalPass").style.display="block";
+       }
+   }
+    
+   $(function() {
+
+     if (isLocal) {
+
+      $('#inputPassword').keyboard({
+        layout: 'custom',
+        customLayout: {
+          'normal': [
+          '` 1 2 3 4 5 6 7 8 9 0 - = {bksp}',
+          'q w e r t y u i o p [ ] \\',
+          'a s d f g h j k l ; \' {accept}',
+          '{shift} z x c v b n m , . / {shift}',
+          '{accept} {alt} {space} {alt} {cancel}'
+          ],
+          'shift': [
+          '~ ! @ # $ % ^ & * ( ) _ + {bksp}',
+          'Q W E R T Y U I O P { } |',
+          'A S D F G H J K L : " {accept}',
+          '{shift} Z X C V B N M < > ? {shift}',
+          '{accept} {alt} {space} {alt} {cancel}'
+          ],
+          'alt': [
+          '~ \u00a1 \u00b2 \u00b3 \u00a4 \u20ac \u00bc \u00bd \u00be \u2018 \u2019 \u00a5 \u00d7 {bksp}',
+          '\u00e4 \u00e5 \u00e9 \u00ae \u00fe \u00fc \u00fa \u00ed \u00f3 \u00f6 \u00ab \u00bb \u00ac',
+          '\u00e1 \u00df \u00f0 f g h j k \u00f8 \u00b6 \u00b4 {accept}',
+          '{shift} \u00e6 x \u00a9 v b \u00f1 \u00b5 \u00e7 > \u00bf {shift}',
+          '{accept} {alt} {space} {alt} {cancel}'
+          ],
+          'alt-shift': [
+          '~ \u00b9 \u00b2 \u00b3 \u00a3 \u20ac \u00bc \u00bd \u00be \u2018 \u2019 \u00a5 \u00f7 {bksp}',
+          '\u00c4 \u00c5 \u00c9 \u00ae \u00de \u00dc \u00da \u00cd \u00d3 \u00d6 \u00ab \u00bb \u00a6',
+          '\u00c4 \u00a7 \u00d0 F G H J K \u00d8 \u00b0 \u00a8 {accept}',
+          '{shift} \u00c6 X \u00a2 V B \u00d1 \u00b5 \u00c7 . \u00bf {shift}',
+          '{accept} {alt} {space} {alt} {cancel}'
+          ]
+        },
+        display: {
+          'accept': 'OK',
+          'cancel': 'CANCEL',
+          'shift': 'SHIFT',
+          'alt': 'ALT',
+          'bksp': '\u2190'
+        },
+        usePreview: false,
+        autoAccept: true,
+        beforeVisible: function (e, keyboard, el) {
+          window.scrollTo(0,document.body.scrollHeight);
+        }
+      });
+    }
+
+  });
+
+</script>
+
+</body>
+</html>
